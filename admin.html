@@ -724,6 +724,15 @@ color:white;
 background:#8a2f2f;
 }
 
+.reply-box{margin-top:14px;padding-top:14px;border-top:1px solid #f0ebe2}
+.reply-box label{font-size:11px;color:#a4826a;text-transform:uppercase;margin-bottom:6px}
+.reply-box textarea{width:100%;min-height:70px;padding:10px;border:1px solid #d5c8b8;border-radius:5px;font-size:14px;font-family:Arial,sans-serif;resize:vertical;margin-bottom:10px}
+.reply-actions{display:flex;gap:10px;align-items:center}
+.reply-save-btn{padding:9px 16px;border:none;border-radius:5px;background:#2a1d15;color:white;font-size:13px;font-weight:bold;cursor:pointer}
+.reply-save-btn:hover{background:#b38b52}
+.reply-remove-btn{padding:9px 16px;border:none;border-radius:5px;background:#e5ddd2;color:#33251b;font-size:13px;font-weight:bold;cursor:pointer}
+.reply-status{font-size:12px;color:#52733f;font-weight:bold}
+
 </style>
 </head>
 
@@ -1872,7 +1881,16 @@ ${photoHtml}
 <span class="pending-review-name">${safeName}</span>
 <span class="pending-review-date">${date}</span>
 </div>
-<div class="pending-review-actions">
+<div class="reply-box">
+<label for="reply-${review.id}">Reply from Teti Tours (shown under the review)</label>
+<textarea id="reply-${review.id}" placeholder="Write a reply...">${escapeAdminHtml(review.owner_response || "")}</textarea>
+<div class="reply-actions">
+<button class="reply-save-btn" type="button" onclick="saveReviewReply(${review.id}, this)">Save Reply</button>
+${review.owner_response ? `<button class="reply-remove-btn" type="button" onclick="removeReviewReply(${review.id}, this)">Remove Reply</button>` : ""}
+<span class="reply-status"></span>
+</div>
+</div>
+<div class="pending-review-actions" style="margin-top:14px;">
 <button class="reject-btn" type="button" onclick="deleteApprovedReview(${review.id})">Delete</button>
 </div>
 </div>
@@ -1881,6 +1899,64 @@ ${photoHtml}
 });
 
 container.innerHTML = html;
+
+}
+
+async function saveReviewReply(id, button){
+
+const box = button.closest(".reply-box");
+const text = document.getElementById("reply-" + id).value.trim();
+const status = box.querySelector(".reply-status");
+
+if(!text){
+status.style.color = "#a83b3b";
+status.textContent = "Write a reply first.";
+return;
+}
+
+button.disabled = true;
+status.style.color = "#75675b";
+status.textContent = "Saving...";
+
+const { error } =
+await supabaseClient
+.from("reviews")
+.update({ owner_response:text, responded_at:new Date().toISOString() })
+.eq("id", id);
+
+button.disabled = false;
+
+if(error){
+status.style.color = "#a83b3b";
+status.textContent = "Could not save: " + error.message;
+return;
+}
+
+loadApprovedReviews();
+
+}
+
+async function removeReviewReply(id, button){
+
+if(!confirm("Remove this reply from the site?")){
+return;
+}
+
+button.disabled = true;
+
+const { error } =
+await supabaseClient
+.from("reviews")
+.update({ owner_response:null, responded_at:null })
+.eq("id", id);
+
+if(error){
+button.disabled = false;
+alert("Could not remove reply.\n\n" + error.message);
+return;
+}
+
+loadApprovedReviews();
 
 }
 
