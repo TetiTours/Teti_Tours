@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Teti Tours | Review Replies</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4eee4;color:#33251b;min-height:100vh;padding:20px;display:flex;justify-content:center}
+.box{background:#fff;max-width:380px;width:100%;padding:34px 28px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.09);align-self:flex-start;margin-top:40px}
+.box h1{font-size:22px;text-align:center;margin-bottom:22px}
+label{display:block;font-weight:bold;font-size:14px;margin-bottom:7px}
+input,textarea{width:100%;padding:12px;border:1px solid #d5c8b8;border-radius:5px;font-size:15px;font-family:inherit;margin-bottom:16px}
+button{padding:12px 16px;border:none;border-radius:5px;font-weight:bold;font-size:13px;cursor:pointer;color:#fff;background:#2a1d15}
+button:hover{background:#b38b52}
+.err{color:#a83b3b;font-weight:bold;font-size:13px;text-align:center;margin-top:12px;display:none}
+.wrap{display:none;width:100%;max-width:800px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.top h1{font-size:22px}
+.top span{font-size:13px;color:#75675b;display:block}
+.card{background:#fff;border-radius:10px;padding:20px;margin-bottom:14px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.stars{color:#d6b77a;margin-bottom:6px}
+.msg{color:#5a4c40;font-size:14px;line-height:1.6;margin-bottom:6px}
+.meta{font-size:13px;margin-bottom:12px}
+.meta b{color:#2a1d15}
+.meta small{color:#a4826a;margin-left:8px}
+.card textarea{margin-bottom:10px;font-size:14px}
+.row{display:flex;gap:10px;align-items:center}
+.save{background:#52733f}.save:hover{background:#3f5930}
+.clear{background:#a83b3b}.clear:hover{background:#8a2f2f}
+.ok{color:#52733f;font-weight:bold;font-size:13px}
+.count{color:#a4826a;font-size:12px;margin-left:auto}
+</style>
+</head>
+<body>
+
+<div class="box" id="loginBox">
+<h1>Review Replies</h1>
+<form id="loginForm">
+<label for="email">Email</label>
+<input type="email" id="email" required autocomplete="username">
+<label for="password">Password</label>
+<input type="password" id="password" required autocomplete="current-password">
+<button type="submit" id="loginBtn" style="width:100%;padding:14px">Sign In</button>
+<div class="err" id="loginErr"></div>
+</form>
+</div>
+
+<div class="wrap" id="wrap">
+<div class="top">
+<div><h1>Review Replies</h1><span id="who"></span></div>
+<button type="button" onclick="signOut()">Sign Out</button>
+</div>
+<div id="list">Loading...</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://rzwzkndabcmiyuzzwnts.supabase.co";
+const SUPABASE_KEY="sb_publishable_oQXE8doEKIJeFK7KLUm3kQ_H_gDhERh";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function esc(t){const d=document.createElement("div");d.textContent=t??"";return d.innerHTML}
+
+async function load(){
+  const list=document.getElementById("list");
+  const {data,error}=await db.from("reviews").select("*").eq("approved",true).order("created_at",{ascending:false});
+  if(error){list.innerHTML='<p style="color:#a83b3b">Could not load reviews: '+esc(error.message)+'</p>';return}
+  if(!data.length){list.innerHTML="<p>No approved reviews yet.</p>";return}
+  list.innerHTML=data.map(r=>{
+    const stars="★".repeat(r.rating)+"☆".repeat(5-r.rating);
+    const date=new Date(r.created_at).toLocaleDateString();
+    return `<div class="card" data-id="${r.id}">
+<div class="stars">${stars}</div>
+<div class="msg">${esc(r.message)}</div>
+<div class="meta"><b>${esc(r.name)}</b>${r.country?" — "+esc(r.country):""}<small>${date}</small></div>
+<label>Your reply (shown publicly under this review)</label>
+<textarea rows="3" maxlength="500" placeholder="Write a reply...">${esc(r.owner_response||"")}</textarea>
+<div class="row">
+<button type="button" class="save" onclick="saveReply(${r.id},this)">Save Reply</button>
+<button type="button" class="clear" onclick="clearReply(${r.id},this)">Remove Reply</button>
+<span class="ok"></span>
+</div></div>`}).join("");
+}
+
+function flash(btn,text){
+  const ok=btn.closest(".row").querySelector(".ok");
+  ok.textContent=text;setTimeout(()=>{ok.textContent=""},2500);
+}
+
+async function saveReply(id,btn){
+  const card=btn.closest(".card");
+  const value=card.querySelector("textarea").value.trim();
+  const patch=value?{owner_response:value,responded_at:new Date().toISOString()}:{owner_response:null,responded_at:null};
+  const {error}=await db.from("reviews").update(patch).eq("id",id);
+  if(error){alert("Could not save reply.\n\n"+error.message);return}
+  flash(btn,value?"Saved":"Removed");
+}
+
+async function clearReply(id,btn){
+  if(!confirm("Remove the reply from this review?"))return;
+  const {error}=await db.from("reviews").update({owner_response:null,responded_at:null}).eq("id",id);
+  if(error){alert("Could not remove reply.\n\n"+error.message);return}
+  btn.closest(".card").querySelector("textarea").value="";
+  flash(btn,"Removed");
+}
+
+async function show(session){
+  document.getElementById("loginBox").style.display="none";
+  document.getElementById("wrap").style.display="block";
+  document.getElementById("who").textContent="Signed in as "+session.user.email;
+  load();
+}
+async function signOut(){await db.auth.signOut();document.getElementById("wrap").style.display="none";document.getElementById("loginBox").style.display="block"}
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const btn=document.getElementById("loginBtn"),err=document.getElementById("loginErr");
+  err.style.display="none";btn.disabled=true;btn.textContent="Signing In...";
+  const {data,error}=await db.auth.signInWithPassword({email:document.getElementById("email").value.trim(),password:document.getElementById("password").value});
+  btn.disabled=false;btn.textContent="Sign In";
+  if(error){err.textContent="Incorrect email or password.";err.style.display="block";return}
+  show(data.session);
+});
+
+(async()=>{const {data}=await db.auth.getSession();if(data.session)show(data.session)})();
+</script>
+</body>
+</html>

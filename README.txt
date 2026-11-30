@@ -1,19 +1,10 @@
-TETI TOUR - LOCAL WEBSITE
-==========================
+Review replies - 3 steps
 
-Open index.html in your browser.
+1) Supabase -> SQL Editor -> New query -> paste everything from reviews_reply.sql -> Run.
+2) GitHub: upload index.html, admin-replies.html (to the root) and the 15 files in the tours folder (replace the old ones).
+3) Cloudflare -> Purge Everything.
 
-This version uses local Egypt photos and the local hero video, so the Wikimedia/Unsplash
-network-access popup should no longer be triggered by the tour images.
+To write a reply: open tetitours.com/admin-replies.html, sign in with the admin email/password,
+write under the review, press Save Reply. It shows on the site under that review as "Reply from Teti Tours".
 
-IMPORTANT:
-Keep your existing logo.png in this same folder because the website uses it for the Teti Tour logo.
-
-The website still connects to Supabase for prices and to WhatsApp when a customer books.
-Those are intentional network connections.
-
-Files:
-- index.html
-- Teti_Tour_Web_Background_FINAL.mp4
-- assets/ (local Egypt photos)
-- logo.png (copy your existing logo here)
+Commit message: Add owner replies under reviews
