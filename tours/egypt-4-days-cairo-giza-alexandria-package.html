@@ -4136,6 +4136,7 @@ var fa=document.getElementById("bookingFormArea");
 if(!fa||!window.MutationObserver)return;
 new MutationObserver(function(){
 if(fa.innerText&&fa.innerText.indexOf("BOOKING REQUEST RECEIVED")>-1){
+if(!fa.__bookingTracked){fa.__bookingTracked=true;try{var h3=fa.querySelector("h3");var nm=h3?h3.textContent.trim():String(window.currentTour||"");if(window.gtag){window.gtag("event","booking_request",{item_id:String(window.currentTour||""),item_name:nm,page_path:location.pathname});}}catch(e){}}
 setTimeout(function(){var y=fa.getBoundingClientRect().top+window.pageYOffset-20;window.scrollTo({top:y,behavior:"smooth"});},150);
 }
 }).observe(fa,{childList:true});

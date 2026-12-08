@@ -282,5 +282,8 @@ menuToggle.innerHTML = "&#9776;";
 }
 });
 </script>
+<script>
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest('a[href*="wa.me"]'):null;if(a&&window.gtag){try{window.gtag("event","whatsapp_click",{link_location:String(a.className||"link").slice(0,40),page_path:location.pathname});}catch(x){}}},true);
+</script>
 </body>
 </html>
