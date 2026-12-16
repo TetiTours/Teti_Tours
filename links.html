@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>
+  try{var q=location.search;if(/[?&]internal=1/.test(q))localStorage.setItem('teti_internal','1');if(/[?&]internal=0/.test(q))localStorage.removeItem('teti_internal');if(localStorage.getItem('teti_internal')==='1')window['ga-disable-G-NEWYPC8JLB']=true;}catch(e){}
+window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  window.gtag = gtag;
+  gtag('js', new Date());
+  gtag('config', 'G-NEWYPC8JLB');
+
+  function loadGtagScript(){
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=G-NEWYPC8JLB';
+    document.head.appendChild(s);
+  }
+  var gtagLoaded = false;
+  function loadGtagOnce(){
+    if (gtagLoaded) { return; }
+    gtagLoaded = true;
+    loadGtagScript();
+  }
+  ['scroll','pointerdown','keydown','touchstart'].forEach(function(ev){
+    window.addEventListener(ev, loadGtagOnce, {once:true, passive:true});
+  });
+  window.addEventListener('load', function(){ setTimeout(loadGtagOnce, 5000); });
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teti Tours | Links</title>
+<meta name="description" content="Teti Tours links: website, WhatsApp, reviews on Google, Tripadvisor and our website, Instagram and Facebook.">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6efe3;font-family:Arial,sans-serif;color:#2a1d15;min-height:100vh}
+main{max-width:460px;margin:0 auto;padding:28px 18px 40px;text-align:center}
+.logo{width:170px;height:auto}
+h1{font-size:22px;margin:10px 0 4px}
+p.t{margin:0 0 22px;color:#6e5230;font-size:15px}
+.b{display:flex;align-items:center;gap:14px;text-align:left;text-decoration:none;color:#2a1d15;background:#fff;border:1px solid #e2d2b8;border-radius:14px;padding:14px 16px;margin:0 0 12px;font-weight:bold;font-size:17px;min-height:58px}
+.b:hover,.b:focus{border-color:#86663a;outline:none;box-shadow:0 0 0 3px rgba(134,102,58,.25)}
+.b small{display:block;font-weight:normal;font-size:13px;color:#6e5230;margin-top:3px}
+.b.main{background:#86663a;color:#fff;border-color:#86663a}
+.b.main small{color:#f3e6cf}
+.b.wa{background:#1f7a3f;color:#fff;border-color:#1f7a3f}
+.b.wa small{color:#e3f5e9}
+.ic{font-size:22px;width:28px;text-align:center;flex:0 0 28px}
+footer{margin-top:18px;font-size:13px;color:#6e5230}
+footer a{color:#6e5230}
+</style>
+</head>
+<body>
+<main>
+<img class="logo" src="logo.webp" width="170" height="113" alt="Teti Tours logo">
+<h1>Teti Tours</h1>
+<p class="t">Private Egypt tours with Egyptologist guides</p>
+<a class="b main" href="https://www.tetitours.com/"><span class="ic" aria-hidden="true">🌐</span><span class="tx">Visit our website<small>Private Egypt tours & airport transfers</small></span></a>
+<a class="b wa" href="https://wa.me/201117360020" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">💬</span><span class="tx">WhatsApp<small>Chat with us, we reply 24/7</small></span></a>
+<a class="b " href="https://g.page/r/CXqTGIT_FN-NEBM/review" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">⭐</span><span class="tx">Review us on Google</span></a>
+<a class="b " href="https://www.tripadvisor.com/UserReviewEdit-g294201-d34435103" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">🦉</span><span class="tx">Review us on Tripadvisor</span></a>
+<a class="b " href="https://www.tetitours.com/#share-review"><span class="ic" aria-hidden="true">✍️</span><span class="tx">Review us on our website</span></a>
+<a class="b " href="https://www.instagram.com/teti_tours" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">📷</span><span class="tx">Instagram</span></a>
+<a class="b " href="https://www.facebook.com/share/1NB4kvDNK8/" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">👍</span><span class="tx">Facebook</span></a>
+<footer>+20 111 736 0020 · <a href="mailto:info@tetitours.com">info@tetitours.com</a></footer>
+</main>
+<script>
+document.querySelectorAll('a[href*="wa.me"]').forEach(function(a){a.addEventListener('click',function(){try{gtag('event','whatsapp_click',{link_url:a.href,page_location:location.href})}catch(e){}})});
+</script>
+</body>
+</html>
