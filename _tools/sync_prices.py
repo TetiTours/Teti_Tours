@@ -73,21 +73,38 @@ def from_line(a, n, per):
         return f'<s>From ${fmt(a)}</s> ${fmt(n)}{unit}<span class="offer-tag">{pct}% OFF until 31 Dec</span>{small}'
     return f"From ${fmt(a)}{unit}{small}"
 
+
+def badge_html_it(a, n, per):
+    sx = " / persona" if per else ""
+    if n < a:
+        return (f'<span class="pfrom">da <s>${fmt(a)}</s></span> <span class="pnow">${fmt(n)}</span>'
+                f'<span class="pper">{sx}</span> <span class="psave">Risparmia ${fmt(jsround((a-n)*100)/100)}</span>')
+    return f'<span class="pfrom">da</span> <span class="pnow">${fmt(a)}</span><span class="pper">{sx}</span>'
+
+def from_line_it(a, n, per):
+    unit = " a persona" if per else " per 1-2 persone"
+    small = "<small>Pagamento in contanti all'arrivo &middot; Cancellazione gratuita fino a 48 ore prima</small>"
+    if n < a:
+        return f'<s>Da ${fmt(a)}</s> ${fmt(n)}{unit}<span class="offer-tag">{pct}% di sconto fino al 31 dic</span>{small}'
+    return f"Da ${fmt(a)}{unit}{small}"
+
 ids = dict(re.findall(r'data-tour-id="([^"]+)">.*?href="(tours/[^"]+)"', idx, re.S))
 vals = {tid: card(tid) for tid in ids}
 changed = []
-for f in ["index.html"] + sorted(glob.glob("tours/*.html")):
+for f in ["index.html"] + sorted(glob.glob("tours/*.html")) + ["it/index.html"] + sorted(glob.glob("it/tours/*.html")):
+    it = f.startswith("it/"); bh = badge_html_it if it else badge_html; fl = from_line_it if it else from_line; fp = f[3:] if it else f
+    if not os.path.exists(f): continue
     s = open(f, encoding="utf-8").read(); o = s
     def rep(mm):
         v = vals.get(mm.group(2))
-        return mm.group(1) + badge_html(*v) + mm.group(4) if v else mm.group(0)
+        return mm.group(1) + bh(*v) + mm.group(4) if v else mm.group(0)
     s = re.sub(r'(<div class="tour-price-badge" data-tour-id="([^"]+)">)(.*?)(</div>)', rep, s)
-    if f.startswith("tours/"):
-        tid = next((k for k, p in ids.items() if p == f), None)
+    if fp.startswith("tours/"):
+        tid = next((k for k, p in ids.items() if p == fp), None)
         v = vals.get(tid)
         if v:
             s = re.sub(r'(<div id="fromPriceLine" class="from-price-line" aria-live="polite">)(.*?)(</div>)',
-                       lambda mm: mm.group(1) + from_line(*v) + mm.group(3), s, count=1, flags=re.S)
+                       lambda mm: mm.group(1) + fl(*v) + mm.group(3), s, count=1, flags=re.S)
     if s != o:
         open(f, "w", encoding="utf-8").write(s); changed.append(f)
 print("Changed files:", changed if changed else "none")
